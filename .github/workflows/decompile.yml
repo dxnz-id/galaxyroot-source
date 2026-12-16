@@ -30,3 +30,54 @@ jobs:
           git diff --cached --quiet && echo "no changes" && exit 0
           git commit -m "decompile GalaxyRoot_1.0.1"
           git push
+
+  patch-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          curl -fsSL -o /tmp/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apksigner
+          sudo apt-get install -y -qq zipalign || true
+
+      - name: Decode
+        run: java -jar /tmp/apktool.jar d -f -o work GalaxyRoot_1.0.1.apk
+
+      - name: Patch (Disable modules toggle)
+        run: python3 patch.py work
+
+      - name: Rebuild
+        run: java -jar /tmp/apktool.jar b work -o GalaxyRoot-disable-modules.apk
+
+      - name: Sign
+        run: |
+          if [ ! -f signing/galaxyroot.p12 ]; then
+            mkdir -p signing
+            keytool -genkeypair -keystore signing/galaxyroot.p12 -storetype PKCS12 \
+              -alias galaxyroot -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android -dname "CN=galaxyroot patch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin master
+            git add signing
+            git commit -m "add APK signing key"
+            git push
+          fi
+          if command -v zipalign >/dev/null; then
+            zipalign -p 4 GalaxyRoot-disable-modules.apk aligned.apk
+          else
+            cp GalaxyRoot-disable-modules.apk aligned.apk
+          fi
+          apksigner sign --ks signing/galaxyroot.p12 --ks-pass pass:android \
+            --key-pass pass:android --out GalaxyRoot-disable-modules.apk aligned.apk
+          apksigner verify --print-certs GalaxyRoot-disable-modules.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyRoot-disable-modules
+          path: GalaxyRoot-disable-modules.apk
