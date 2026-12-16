@@ -55,11 +55,11 @@ idxs = [k for k, l in enumerate(body)
 assert len(idxs) == 1, f"expected 1 const-string \"disable_modules\" in stageLocal, got {len(idxs)}"
 i = idxs[0]
 
-# dump the region so CI logs show the real layout if a later assert trips
-print("---- stageLocal around disable_modules ----")
-for k in range(max(0, i - 6), min(len(body), i + 10)):
-    print(f"{k:4d}: {body[k].rstrip()}")
-print("-------------------------------------------")
+# dump the whole method so CI logs show the real layout / register liveness
+print("---- stageLocal full body ----")
+for k, l in enumerate(body):
+    print(f"{k:4d}: {l.rstrip()}")
+print("-----------------------------")
 
 # sanity: disable_modules is the last key in the editor chain (after soft_reboot)
 sr = [k for k, l in enumerate(body) if "const-string" in l and '"soft_reboot"' in l]
