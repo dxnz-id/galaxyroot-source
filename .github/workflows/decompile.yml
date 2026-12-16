@@ -1,0 +1,31 @@
+name: decompile
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.apk"
+
+permissions:
+  contents: write
+
+jobs:
+  jadx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decompile with jadx
+        run: |
+          curl -fsSL -o /tmp/jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip
+          unzip -q /tmp/jadx.zip -d /opt/jadx
+          /opt/jadx/bin/jadx -d src GalaxyRoot_1.0.1.apk
+
+      - name: Commit decompiled source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A src
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "decompile GalaxyRoot_1.0.1"
+          git push
