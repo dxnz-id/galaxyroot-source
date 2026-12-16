@@ -15,15 +15,17 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 
-# --- 1. relabel the switch -------------------------------------------------
-sx = root / "res" / "values" / "strings.xml"
-text = sx.read_text(encoding="utf-8")
+# --- 1. relabel the switch (every locale that carries the old label) --------
 old = '<string name="settings_autorestart">Autorestart</string>'
-assert text.count(old) == 1, f"strings.xml: expected 1x {old!r}, got {text.count(old)}"
-sx.write_text(
-    text.replace(old, '<string name="settings_autorestart">Disable modules</string>'),
-    encoding="utf-8",
-)
+new = '<string name="settings_autorestart">Disable modules</string>'
+hits = 0
+for sx in sorted(root.glob("res/values*/strings.xml")):
+    text = sx.read_text(encoding="utf-8")
+    if old in text:
+        sx.write_text(text.replace(old, new), encoding="utf-8")
+        hits += 1
+assert hits >= 1, "settings_autorestart label not found in any locale"
+print(f"relabeled switch in {hits} locale file(s)")
 
 # --- 2. smali patch --------------------------------------------------------
 sm = root / "smali_classes2" / "com" / "example" / "galaxyroot" / "ExploitRunnerKt.smali"
