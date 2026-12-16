@@ -27,7 +27,17 @@ sx.write_text(
 
 # --- 2. smali patch --------------------------------------------------------
 sm = root / "smali_classes2" / "com" / "example" / "galaxyroot" / "ExploitRunnerKt.smali"
+appset = root / "smali_classes2" / "com" / "example" / "galaxyroot" / "AppSettings.smali"
 assert sm.exists(), f"missing {sm}"
+assert appset.exists(), f"missing {appset}"
+
+# the two symbols we insert must exist with exactly these descriptors
+aset = appset.read_text(encoding="utf-8")
+assert ".field public static final INSTANCE:Lcom/example/galaxyroot/AppSettings;" in aset, \
+    "AppSettings.INSTANCE field declaration not found"
+assert ".method public final autorestart(Landroid/content/Context;)Z" in aset, \
+    "AppSettings.autorestart(Context)Z method declaration not found"
+
 lines = sm.read_text(encoding="utf-8").splitlines(keepends=True)
 
 # scope to stageLocal(Context, String) - static, so p0 = Context
@@ -39,14 +49,17 @@ assert " static " in lines[m0], f"stageLocal is not static: {lines[m0].strip()}"
 m1 = next(k for k in range(m0 + 1, len(lines)) if lines[k].startswith(".end method"))
 body = lines[m0:m1]
 
-assert any("INSTANCE:Lcom/example/galaxyroot/AppSettings;" in l for l in lines), \
-    "AppSettings.INSTANCE field reference not found in file"
-
 # const-string "disable_modules" inside stageLocal, exactly once
 idxs = [k for k, l in enumerate(body)
         if "const-string" in l and '"disable_modules"' in l]
 assert len(idxs) == 1, f"expected 1 const-string \"disable_modules\" in stageLocal, got {len(idxs)}"
 i = idxs[0]
+
+# dump the region so CI logs show the real layout if a later assert trips
+print("---- stageLocal around disable_modules ----")
+for k in range(max(0, i - 6), min(len(body), i + 10)):
+    print(f"{k:4d}: {body[k].rstrip()}")
+print("-------------------------------------------")
 
 # sanity: disable_modules is the last key in the editor chain (after soft_reboot)
 sr = [k for k, l in enumerate(body) if "const-string" in l and '"soft_reboot"' in l]
