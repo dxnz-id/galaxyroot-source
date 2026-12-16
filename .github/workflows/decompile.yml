@@ -19,7 +19,8 @@ jobs:
         run: |
           curl -fsSL -o /tmp/jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip
           unzip -q /tmp/jadx.zip -d /opt/jadx
-          /opt/jadx/bin/jadx -d src GalaxyRoot_1.0.1.apk
+          # jadx exits 1 when some classes fail to decompile; partial source is still useful
+          /opt/jadx/bin/jadx -d src GalaxyRoot_1.0.1.apk || true
 
       - name: Commit decompiled source
         run: |
