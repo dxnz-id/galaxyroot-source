@@ -66,6 +66,9 @@ final class ThumbNode extends Modifier.Node implements LayoutModifierNode {
     /* renamed from: measure-3p2s80s */
     public MeasureResult mo91measure3p2s80s(MeasureScope measureScope, Measurable measurable, long j) {
         float thumbDiameter;
+        float f;
+        float f2;
+        float f3;
         boolean z = (measurable.maxIntrinsicHeight(Constraints.m6253getMaxWidthimpl(j)) == 0 || measurable.maxIntrinsicWidth(Constraints.m6252getMaxHeightimpl(j)) == 0) ? false : true;
         if (this.isPressed) {
             thumbDiameter = SwitchTokens.INSTANCE.m3199getPressedHandleWidthD9Ej5fM();
@@ -74,31 +77,35 @@ final class ThumbNode extends Modifier.Node implements LayoutModifierNode {
         } else {
             thumbDiameter = SwitchKt.getUncheckedThumbDiameter();
         }
-        float f = measureScope.mo373toPx0680j_4(thumbDiameter);
+        float f4 = measureScope.mo373toPx0680j_4(thumbDiameter);
         Animatable<Float, AnimationVector1D> animatable = this.sizeAnim;
-        int floatValue = (int) (animatable != null ? animatable.getValue().floatValue() : f);
+        int floatValue = (int) (animatable != null ? animatable.getValue().floatValue() : f4);
         final Placeable mo5176measureBRTryo0 = measurable.mo5176measureBRTryo0(Constraints.INSTANCE.m6263fixedJhjzzOo(floatValue, floatValue));
-        final float f2 = measureScope.mo373toPx0680j_4(Dp.m6300constructorimpl(Dp.m6300constructorimpl(SwitchKt.SwitchHeight - measureScope.mo369toDpu2uoSUM(f)) / 2.0f));
-        float f3 = measureScope.mo373toPx0680j_4(Dp.m6300constructorimpl(Dp.m6300constructorimpl(SwitchKt.SwitchWidth - SwitchKt.getThumbDiameter()) - SwitchKt.ThumbPadding));
+        f = SwitchKt.SwitchHeight;
+        final float f5 = measureScope.mo373toPx0680j_4(Dp.m6300constructorimpl(Dp.m6300constructorimpl(f - measureScope.mo369toDpu2uoSUM(f4)) / 2.0f));
+        f2 = SwitchKt.SwitchWidth;
+        float m6300constructorimpl = Dp.m6300constructorimpl(f2 - SwitchKt.getThumbDiameter());
+        f3 = SwitchKt.ThumbPadding;
+        float f6 = measureScope.mo373toPx0680j_4(Dp.m6300constructorimpl(m6300constructorimpl - f3));
         boolean z2 = this.isPressed;
         if (z2 && this.checked) {
-            f2 = f3 - measureScope.mo373toPx0680j_4(SwitchTokens.INSTANCE.m3205getTrackOutlineWidthD9Ej5fM());
+            f5 = f6 - measureScope.mo373toPx0680j_4(SwitchTokens.INSTANCE.m3205getTrackOutlineWidthD9Ej5fM());
         } else if (z2 && !this.checked) {
-            f2 = measureScope.mo373toPx0680j_4(SwitchTokens.INSTANCE.m3205getTrackOutlineWidthD9Ej5fM());
+            f5 = measureScope.mo373toPx0680j_4(SwitchTokens.INSTANCE.m3205getTrackOutlineWidthD9Ej5fM());
         } else if (this.checked) {
-            f2 = f3;
+            f5 = f6;
         }
         Animatable<Float, AnimationVector1D> animatable2 = this.sizeAnim;
-        if (!Intrinsics.areEqual(animatable2 != null ? animatable2.getTargetValue() : null, f)) {
-            BuildersKt__Builders_commonKt.launch$default(getCoroutineScope(), null, null, new ThumbNode$measure$1(this, f, null), 3, null);
+        if (!Intrinsics.areEqual(animatable2 != null ? animatable2.getTargetValue() : null, f4)) {
+            BuildersKt__Builders_commonKt.launch$default(getCoroutineScope(), null, null, new ThumbNode$measure$1(this, f4, null), 3, null);
         }
         Animatable<Float, AnimationVector1D> animatable3 = this.offsetAnim;
-        if (!Intrinsics.areEqual(animatable3 != null ? animatable3.getTargetValue() : null, f2)) {
-            BuildersKt__Builders_commonKt.launch$default(getCoroutineScope(), null, null, new ThumbNode$measure$2(this, f2, null), 3, null);
+        if (!Intrinsics.areEqual(animatable3 != null ? animatable3.getTargetValue() : null, f5)) {
+            BuildersKt__Builders_commonKt.launch$default(getCoroutineScope(), null, null, new ThumbNode$measure$2(this, f5, null), 3, null);
         }
         if (Float.isNaN(this.initialSize) && Float.isNaN(this.initialOffset)) {
-            this.initialSize = f;
-            this.initialOffset = f2;
+            this.initialSize = f4;
+            this.initialOffset = f5;
         }
         return MeasureScope.layout$default(measureScope, floatValue, floatValue, null, new Function1<Placeable.PlacementScope, Unit>() { // from class: androidx.compose.material3.ThumbNode$measure$3
             /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
@@ -117,7 +124,7 @@ final class ThumbNode extends Modifier.Node implements LayoutModifierNode {
                 Animatable animatable4;
                 Placeable placeable = Placeable.this;
                 animatable4 = this.offsetAnim;
-                Placeable.PlacementScope.placeRelative$default(placementScope, placeable, (int) (animatable4 != null ? ((Number) animatable4.getValue()).floatValue() : f2), 0, 0.0f, 4, null);
+                Placeable.PlacementScope.placeRelative$default(placementScope, placeable, (int) (animatable4 != null ? ((Number) animatable4.getValue()).floatValue() : f5), 0, 0.0f, 4, null);
             }
         }, 4, null);
     }
