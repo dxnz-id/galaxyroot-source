@@ -34,7 +34,7 @@ jobs:
   patch-apk:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -56,18 +56,8 @@ jobs:
 
       - name: Sign
         run: |
-          if [ ! -f signing/galaxyroot.p12 ]; then
-            mkdir -p signing
-            keytool -genkeypair -keystore signing/galaxyroot.p12 -storetype PKCS12 \
-              -alias galaxyroot -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass android -keypass android -dname "CN=galaxyroot patch"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git pull --rebase origin master
-            git add signing
-            git commit -m "add APK signing key"
-            git push
-          fi
+          mkdir -p signing
+          printf '%s' "${{ secrets.GALAXYROOT_P12_B64 }}" | base64 -d > signing/galaxyroot.p12
           if command -v zipalign >/dev/null; then
             zipalign -p 4 GalaxyRoot-disable-modules.apk aligned.apk
           else
