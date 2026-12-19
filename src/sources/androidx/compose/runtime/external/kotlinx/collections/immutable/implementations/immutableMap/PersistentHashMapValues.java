@@ -17,8 +17,7 @@ public final class PersistentHashMapValues<K, V> extends AbstractCollection<V> i
     }
 
     @Override // kotlin.collections.AbstractCollection
-    /* renamed from: getSize */
-    public int get_size() {
+    public int getSize() {
         return this.map.size();
     }
 
