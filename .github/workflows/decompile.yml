@@ -82,14 +82,14 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
-
       - name: Build probe
         run: |
+          export SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export PATH="$(ls -d "$SDK"/cmdline-tools/*/bin | head -1):$SDK/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0" >/dev/null
-          export BT="$ANDROID_HOME/build-tools/35.0.0"
-          export AJ="$ANDROID_HOME/platforms/android-35/android.jar"
+          export BT="$SDK/build-tools/35.0.0"
+          export AJ="$SDK/platforms/android-35/android.jar"
           mkdir -p out/classes out/dex
           javac -source 8 -target 8 -nowarn -cp "$AJ" -d out/classes $(find probe/src -name '*.java')
           "$BT/d8" --lib "$AJ" --min-api 32 --output out/dex $(find out/classes -name '*.class')
